@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивный тест по информатике + IQ</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">🧠</div>
+    <h1>Интерактивный тест по информатике + IQ</h1>
+    
+    <!-- Компактная RGB панель -->
+    <div class="rgb-panel-compact" id="rgbPanelCompact">
+        <div class="rgb-header" onclick="toggleRGBCompact()">
+            <span class="rgb-icon">🎨</span>
+            <span class="rgb-title">RGB</span>
+            <span class="rgb-arrow" id="rgbArrow">▼</span>
+        </div>
+        <div class="rgb-content-compact" id="rgbContentCompact" style="display:none;">
+            <div class="rgb-row">
+                <span class="rgb-label">🎨 Фон:</span>
+                <input type="color" id="bgColorPicker" class="rgb-color-input" value="#ffffff">
+                <button class="rgb-reset-btn" onclick="resetBgColor()" title="Сбросить фон">↺</button>
+            </div>
+            <div class="rgb-row">
+                <span class="rgb-label">📝 Текст:</span>
+                <input type="color" id="textColorPicker" class="rgb-color-input" value="#000000">
+                <button class="rgb-reset-btn" onclick="resetTextColor()" title="Сбросить текст">↺</button>
+            </div>
+            <div class="rgb-row">
+                <span class="rgb-label">🎯 Акцент:</span>
+                <input type="color" id="accentColorPicker" class="rgb-color-input" value="#000000">
+                <button class="rgb-reset-btn" onclick="resetAccentColor()" title="Сбросить акцент">↺</button>
+            </div>
+            <div class="rgb-presets">
+                <button class="rgb-preset" onclick="setTheme('light')" title="Светлая тема">☀️</button>
+                <button class="rgb-preset" onclick="setTheme('dark')" title="Тёмная тема">🌙</button>
+                <button class="rgb-preset" onclick="setTheme('cyber')" title="Кибер тема">💜</button>
+                <button class="rgb-preset" onclick="setTheme('nature')" title="Природа">🌿</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Форма входа -->
+    <div id="loginForm" class="registration-form" style="display:none;">
+        <h2>🔐 Вход в аккаунт</h2>
+        <input type="text" id="loginNickname" placeholder="Игровой ник" class="input-field">
+        <input type="password" id="loginPassword" placeholder="Пароль" class="input-field">
+        <div id="loginError" class="error-message" style="display:none;">❌ Неверный ник или пароль!</div>
+        <button class="btn-primary" onclick="loginUser()">Войти →</button>
+        <button class="btn-secondary" onclick="showRegistration()" style="margin-top:10px;">📝 Нет аккаунта? Зарегистрироваться</button>
+    </div>
+    
+    <!-- Форма регистрации -->
+    <div class="registration-form" id="registrationForm">
+        <h2>📝 Регистрация</h2>
+        <input type="text" id="fullName" placeholder="Ваше полное имя" class="input-field">
+        <input type="text" id="nickname" placeholder="Игровой ник (только буквы, мин 3)" class="input-field">
+        <input type="password" id="password" placeholder="Придумайте пароль (мин 4 символа)" class="input-field">
+        <input type="email" id="email" placeholder="Email (необязательно)" class="input-field">
+        <select id="ageGroup" class="input-field">
+            <option value="">Выберите возрастную группу</option>
+            <option value="child">7-12 лет</option>
+            <option value="teen">13-17 лет</option>
+            <option value="adult">18+ лет</option>
+        </select>
+        <div id="regError" class="error-message" style="display:none;"></div>
+        <button class="btn-primary" onclick="registerAndProceed()">Зарегистрироваться →</button>
+        <button class="btn-secondary" onclick="showLogin()" style="margin-top:10px;">🔐 Уже есть аккаунт? Войти</button>
+    </div>
+
+    <!-- Выбор теста -->
+    <div id="levelSelection" style="display:none;">
+        <div class="profile-menu-section">
+            <div class="profile-circle-menu" id="profileCircleMenu" onclick="toggleUserList()">
+                <span id="profileInitialMenu">👤</span>
+            </div>
+            <div class="profile-name-menu" id="profileNameMenu"></div>
+            <div class="user-list-dropdown" id="userListDropdown" style="display:none;">
+                <div class="user-list-header">👥 Все пользователи</div>
+                <div id="allUsersList" class="all-users-list"></div>
+            </div>
+        </div>
+        
+        <h2>🎯 Выберите тест:</h2>
+        <div class="level-buttons">
+            <div class="btn" onclick="go('1-4')">🌟 1–4 класс<br><small>Основы компьютера</small></div>
+            <div class="btn" onclick="go('5-8')">📚 5–8 класс<br><small>Алгоритмы и данные</small></div>
+            <div class="btn" onclick="go('9-11')">🚀 9–11 класс<br><small>Программирование</small></div>
+            <div class="btn" onclick="go('college')">🎓 Колледж<br><small>Продвинутый уровень</small></div>
+            <div class="btn iq-btn" onclick="go('iq')">🧠 IQ ТЕСТ<br><small>Для всех возрастов</small></div>
+            <div class="btn security-btn" onclick="go('security')">🔐 Кибербезопасность<br><small>Новый тест!</small></div>
+        </div>
+        <button class="btn-secondary" onclick="logout()" style="margin-top: 20px;">🚪 Выйти из аккаунта</button>
+    </div>
+</div>
+
+<script>
+// ========== КОМПАКТНАЯ RGB ПОДСВЕТКА ==========
+function toggleRGBCompact() {
+    const content = document.getElementById("rgbContentCompact");
+    const arrow = document.getElementById("rgbArrow");
+    if (content.style.display === "none") {
+        content.style.display = "block";
+        arrow.textContent = "▲";
+    } else {
+        content.style.display = "none";
+        arrow.textContent = "▼";
+    }
+}
+
+function rgbToHex(r, g, b) {
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+    } : { r: 0, g: 0, b: 0 };
+}
+
+function loadCompactRGBSettings() {
+    const bgR = localStorage.getItem("bgRed") || "255";
+    const bgG = localStorage.getItem("bgGreen") || "255";
+    const bgB = localStorage.getItem("bgBlue") || "255";
+    const textR = localStorage.getItem("textRed") || "0";
+    const textG = localStorage.getItem("textGreen") || "0";
+    const textB = localStorage.getItem("textBlue") || "0";
+    const accentR = localStorage.getItem("accentRed") || "0";
+    const accentG = localStorage.getItem("accentGreen") || "0";
+    const accentB = localStorage.getItem("accentBlue") || "0";
+    
+    document.getElementById("bgColorPicker").value = rgbToHex(parseInt(bgR), parseInt(bgG), parseInt(bgB));
+    document.getElementById("textColorPicker").value = rgbToHex(parseInt(textR), parseInt(textG), parseInt(textB));
+    document.getElementById("accentColorPicker").value = rgbToHex(parseInt(accentR), parseInt(accentG), parseInt(accentB));
+    
+    applyCompactRGBToElements(bgR, bgG, bgB, textR, textG, textB, accentR, accentG, accentB);
+}
+
+function applyCompactRGB() {
+    const bgColor = document.getElementById("bgColorPicker").value;
+    const textColor = document.getElementById("textColorPicker").value;
+    const accentColor = document.getElementById("accentColorPicker").value;
+    
+    const bgRgb = hexToRgb(bgColor);
+    const textRgb = hexToRgb(textColor);
+    const accentRgb = hexToRgb(accentColor);
+    
+    localStorage.setItem("bgRed", bgRgb.r);
+    localStorage.setItem("bgGreen", bgRgb.g);
+    localStorage.setItem("bgBlue", bgRgb.b);
+    localStorage.setItem("textRed", textRgb.r);
+    localStorage.setItem("textGreen", textRgb.g);
+    localStorage.setItem("textBlue", textRgb.b);
+    localStorage.setItem("accentRed", accentRgb.r);
+    localStorage.setItem("accentGreen", accentRgb.g);
+    localStorage.setItem("accentBlue", accentRgb.b);
+    
+    applyCompactRGBToElements(bgRgb.r, bgRgb.g, bgRgb.b, textRgb.r, textRgb.g, textRgb.b, accentRgb.r, accentRgb.g, accentRgb.b);
+}
+
+function applyCompactRGBToElements(bgR, bgG, bgB, tR, tG, tB, aR, aG, aB) {
+    const bgColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
+    const textColor = `rgb(${tR}, ${tG}, ${tB})`;
+    const accentColor = `rgb(${aR}, ${aG}, ${aB})`;
+    
+    document.body.style.backgroundColor = bgColor;
+    document.body.style.color = textColor;
+    document.documentElement.style.setProperty('--accent-color', accentColor);
+    
+    const btns = document.querySelectorAll('.btn-primary, .btn-nav');
+    btns.forEach(btn => {
+        if (!btn.classList.contains('hint-btn') && !btn.classList.contains('rgb-preset')) {
+            btn.style.background = accentColor;
+            btn.style.color = textColor;
+        }
+    });
+    
+    const headings = document.querySelectorAll('h1, h2');
+    headings.forEach(h => h.style.color = textColor);
+}
+
+function resetBgColor() {
+    document.getElementById("bgColorPicker").value = "#ffffff";
+    applyCompactRGB();
+}
+
+function resetTextColor() {
+    document.getElementById("textColorPicker").value = "#000000";
+    applyCompactRGB();
+}
+
+function resetAccentColor() {
+    document.getElementById("accentColorPicker").value = "#000000";
+    applyCompactRGB();
+}
+
+function setTheme(theme) {
+    switch(theme) {
+        case 'light':
+            document.getElementById("bgColorPicker").value = "#ffffff";
+            document.getElementById("textColorPicker").value = "#000000";
+            document.getElementById("accentColorPicker").value = "#000000";
+            break;
+        case 'dark':
+            document.getElementById("bgColorPicker").value = "#0f172a";
+            document.getElementById("textColorPicker").value = "#ffffff";
+            document.getElementById("accentColorPicker").value = "#3b82f6";
+            break;
+        case 'cyber':
+            document.getElementById("bgColorPicker").value = "#0a0a2a";
+            document.getElementById("textColorPicker").value = "#00ffcc";
+            document.getElementById("accentColorPicker").value = "#ff00ff";
+            break;
+        case 'nature':
+            document.getElementById("bgColorPicker").value = "#e8f5e9";
+            document.getElementById("textColorPicker").value = "#2e7d32";
+            document.getElementById("accentColorPicker").value = "#4caf50";
+            break;
+    }
+    applyCompactRGB();
+}
+
+// ========== РАБОТА С ПОЛЬЗОВАТЕЛЯМИ ==========
+let users = [];
+let currentUser = null;
+
+function loadUsers() {
+    const stored = localStorage.getItem("users");
+    if (stored) {
+        users = JSON.parse(stored);
+    } else {
+        users = [];
+        saveUsers();
+    }
+}
+
+function saveUsers() {
+    localStorage.setItem("users", JSON.stringify(users));
+}
+
+function findUserByNickname(nickname) {
+    return users.find(u => u.nickname.toLowerCase() === nickname.toLowerCase());
+}
+
+function registerUser(fullName, nickname, password, email, ageGroup) {
+    if (findUserByNickname(nickname)) {
+        return { success: false, error: "Этот ник уже занят!" };
+    }
+    if (password.length < 4) {
+        return { success: false, error: "Пароль должен быть минимум 4 символа!" };
+    }
+    
+    const newUser = {
+        fullName: fullName,
+        nickname: nickname,
+        password: password,
+        email: email,
+        ageGroup: ageGroup,
+        results: [],
+        createdAt: new Date().toLocaleString()
+    };
+    users.push(newUser);
+    saveUsers();
+    return { success: true, user: newUser };
+}
+
+function loginUserCheck(nickname, password) {
+    const user = findUserByNickname(nickname);
+    if (user && user.password === password) {
+        return { success: true, user: user };
+    }
+    return { success: false, error: "Неверный ник или пароль!" };
+}
+
+function saveCurrentUser() {
+    if (currentUser) {
+        localStorage.setItem("currentUser", JSON.stringify({
+            nickname: currentUser.nickname,
+            fullName: currentUser.fullName,
+            email: currentUser.email,
+            ageGroup: currentUser.ageGroup
+        }));
+        const index = users.findIndex(u => u.nickname === currentUser.nickname);
+        if (index !== -1) {
+            users[index] = currentUser;
+            saveUsers();
+        }
+    }
+}
+
+function loadCurrentUser() {
+    const stored = localStorage.getItem("currentUser");
+    if (stored) {
+        const userData = JSON.parse(stored);
+        const fullUser = findUserByNickname(userData.nickname);
+        if (fullUser) {
+            currentUser = fullUser;
+            return true;
+        }
+    }
+    return false;
+}
+
+function clearCurrentUser() {
+    localStorage.removeItem("currentUser");
+    currentUser = null;
+}
+
+// ========== ВСЕ ПОЛЬЗОВАТЕЛИ ==========
+function updateProfileInMenu() {
+    if (currentUser) {
+        const initial = currentUser.nickname.charAt(0).toUpperCase();
+        document.getElementById("profileInitialMenu").textContent = initial;
+        document.getElementById("profileNameMenu").textContent = currentUser.nickname;
+    }
+}
+
+function toggleUserList() {
+    const dropdown = document.getElementById("userListDropdown");
+    if (dropdown.style.display === "none") {
+        updateAllUsersList();
+        dropdown.style.display = "block";
+    } else {
+        dropdown.style.display = "none";
+    }
+}
+
+function updateAllUsersList() {
+    const container = document.getElementById("allUsersList");
+    if (users.length === 0) {
+        container.innerHTML = '<div class="empty-users">📭 На сайте пока нет пользователей. Будьте первым!</div>';
+        return;
+    }
+    
+    container.innerHTML = users.map(user => `
+        <div class="user-list-item">
+            <div class="user-avatar">${user.nickname.charAt(0).toUpperCase()}</div>
+            <div class="user-info">
+                <div class="user-nickname">${escapeHtml(user.nickname)}</div>
+                <div class="user-stats">📊 Тестов пройдено: ${user.results?.length || 0}</div>
+                <div class="user-best">🏆 Лучший результат: ${getBestResult(user)}</div>
+            </div>
+        </div>
+    `).join("");
+}
+
+function getBestResult(user) {
+    if (!user.results || user.results.length === 0) return "—";
+    const best = Math.max(...user.results.map(r => r.percentage));
+    return `${best}%`;
+}
+
+function escapeHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
+
+// ========== ПАСХАЛКИ ==========
+let konamiIndex = 0;
+const konamiCode = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+let logoClickCount = 0;
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === konamiCode[konamiIndex]) {
+        konamiIndex++;
+        if (konamiIndex === konamiCode.length) {
+            showEasterEgg("🎮 КОНАМИ КОД АКТИВИРОВАН! +10 к удаче!");
+            document.body.style.transform = "rotate(360deg)";
+            setTimeout(() => { document.body.style.transform = ""; }, 500);
+            konamiIndex = 0;
+        }
+    } else {
+        konamiIndex = 0;
+    }
+});
+
+document.addEventListener('click', function(e) {
+    if (e.target.classList && e.target.classList.contains('logo')) {
+        logoClickCount++;
+        if (logoClickCount === 10) {
+            showEasterEgg("🎭 ТЫ НАШЁЛ СЕКРЕТ! Создатель сайта приветствует тебя! 🎭");
+            logoClickCount = 0;
+        }
+    }
+});
+
+function showEasterEgg(message) {
+    const toast = document.createElement('div');
+    toast.className = 'easter-egg-toast';
+    toast.innerHTML = `🎉 ${message} 🎉`;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.remove(); }, 3000);
+}
+
+// ========== ФУНКЦИИ ВХОДА/РЕГИСТРАЦИИ ==========
+function showLogin() {
+    document.getElementById("registrationForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("levelSelection").style.display = "none";
+}
+
+function showRegistration() {
+    document.getElementById("registrationForm").style.display = "block";
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("levelSelection").style.display = "none";
+}
+
+function loginUser() {
+    const nickname = document.getElementById("loginNickname").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+    
+    if (!nickname || !password) {
+        showLoginError("Заполните все поля!");
+        return;
+    }
+    
+    const result = loginUserCheck(nickname, password);
+    if (result.success) {
+        currentUser = result.user;
+        saveCurrentUser();
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("levelSelection").style.display = "block";
+        updateProfileInMenu();
+        document.getElementById("loginError").style.display = "none";
+    } else {
+        showLoginError(result.error);
+    }
+}
+
+function showLoginError(msg) {
+    const errorDiv = document.getElementById("loginError");
+    errorDiv.textContent = "❌ " + msg;
+    errorDiv.style.display = "block";
+}
+
+function registerAndProceed() {
+    const fullName = document.getElementById("fullName").value.trim();
+    const nickname = document.getElementById("nickname").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const ageGroup = document.getElementById("ageGroup").value;
+    
+    const regex = /^[а-яА-Яa-zA-Z]{3,}$/;
+    
+    if (!fullName) { showRegError("Введите полное имя!"); return; }
+    if (!regex.test(nickname)) { showRegError("Ник должен быть минимум 3 буквы и только буквы!"); return; }
+    if (!password) { showRegError("Придумайте пароль!"); return; }
+    if (password.length < 4) { showRegError("Пароль должен быть минимум 4 символа!"); return; }
+    if (!ageGroup) { showRegError("Выберите возрастную группу!"); return; }
+    
+    const result = registerUser(fullName, nickname, password, email, ageGroup);
+    if (result.success) {
+        currentUser = result.user;
+        saveCurrentUser();
+        document.getElementById("registrationForm").style.display = "none";
+        document.getElementById("levelSelection").style.display = "block";
+        updateProfileInMenu();
+        document.getElementById("regError").style.display = "none";
+    } else {
+        showRegError(result.error);
+    }
+}
+
+function showRegError(message) {
+    const errorDiv = document.getElementById("regError");
+    errorDiv.textContent = "❌ " + message;
+    errorDiv.style.display = "block";
+}
+
+function logout() {
+    if (confirm("Вы уверены, что хотите выйти?")) {
+        clearCurrentUser();
+        document.getElementById("levelSelection").style.display = "none";
+        document.getElementById("registrationForm").style.display = "block";
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("loginNickname").value = "";
+        document.getElementById("loginPassword").value = "";
+    }
+}
+
+function go(level) {
+    localStorage.setItem("level", level);
+    localStorage.setItem("hintsRemaining", "3");
+    localStorage.setItem("usedHints", JSON.stringify([]));
+    window.location.href = "quiz.html";
+}
+
+document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById("userListDropdown");
+    const circle = document.getElementById("profileCircleMenu");
+    if (dropdown && circle && !circle.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+    }
+});
+
+// ========== ИНИЦИАЛИЗАЦИЯ ==========
+loadUsers();
+loadCompactRGBSettings();
+
+if (loadCurrentUser()) {
+    document.getElementById("registrationForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("levelSelection").style.display = "block";
+    updateProfileInMenu();
+} else {
+    document.getElementById("registrationForm").style.display = "block";
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("levelSelection").style.display = "none";
+}
+</script>
+
+</body>
+</html>

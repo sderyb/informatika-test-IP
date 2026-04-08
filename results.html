@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Результаты - Таблица лидеров</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="filterButtons" class="filter-buttons">
+        <button class="btn-filter active" onclick="filterBy('all')">Все тесты</button>
+        <button class="btn-filter" onclick="filterBy('1-4')">1-4 класс</button>
+        <button class="btn-filter" onclick="filterBy('5-8')">5-8 класс</button>
+        <button class="btn-filter" onclick="filterBy('9-11')">9-11 класс</button>
+        <button class="btn-filter" onclick="filterBy('college')">Колледж</button>
+        <button class="btn-filter" onclick="filterBy('iq')">🧠 IQ тест</button>
+    </div>
+    <div id="top"></div>
+    <div class="nav-buttons" style="margin-top: 20px;">
+        <button class="btn-secondary" onclick="window.location.href='index.html'">🏠 На главную</button>
+        <button class="btn-secondary" onclick="clearAllResults()" style="background:#dc3545;">🗑️ Очистить все результаты</button>
+    </div>
+</div>
+
+<script>
+let currentFilter = "all";
+
+function filterBy(level) {
+    currentFilter = level;
+    document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    loadResults();
+}
+
+function loadResults() {
+    const allResults = JSON.parse(localStorage.getItem("allResults") || "[]");
+    let filteredResults = allResults;
+    
+    if (currentFilter !== "all") {
+        filteredResults = allResults.filter(r => r.level === currentFilter);
+    }
+    
+    filteredResults.sort((a,b) => b.percentage - a.percentage);
+    const top = filteredResults.slice(0, 20);
+    
+    if (top.length === 0) {
+        document.getElementById("top").innerHTML = `
+            <div class="leaderboard">
+                <div class="info-box">📭 Нет результатов для выбранной категории. Пройдите тест первым!</div>
+            </div>
+        `;
+        return;
+    }
+    
+    document.getElementById("top").innerHTML = `
+        <div class="leaderboard">
+            <div class="leaderboard-header">
+                <span>#</span>
+                <span>Игрок</span>
+                <span>Тест</span>
+                <span>Результат</span>
+                <span>Дата</span>
+            </div>
+            ${top.map((r,i)=>`
+                <div class="leaderboard-item">
+                    <span class="rank">${i+1}</span>
+                    <span class="name">${escapeHtml(r.nickname)}</span>
+                    <span class="level">${getLevelName(r.level)}</span>
+                    <span class="score">${r.score}/${r.total} (${r.percentage}%)</span>
+                    <span class="date">${r.date}</span>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function getLevelName(level) {
+    const names = {
+        "1-4": "🌟 1-4 класс",
+        "5-8": "📚 5-8 класс",
+        "9-11": "🚀 9-11 класс",
+        "college": "🎓 Колледж",
+        "iq": "🧠 IQ тест"
+    };
+    return names[level] || level;
+}
+
+function escapeHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
+
+function clearAllResults() {
+    if (confirm("⚠️ ВНИМАНИЕ! Это удалит ВСЕ результаты всех игроков. Вы уверены?")) {
+        localStorage.removeItem("allResults");
+        alert("✅ Все результаты удалены!");
+        loadResults();
+    }
+}
+
+// Добавляем стили для фильтров
+const style = document.createElement('style');
+style.textContent = `
+    .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+    .btn-filter {
+        background: #f5f5f5;
+        border: 2px solid #ddd;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 14px;
+    }
+    .btn-filter:hover {
+        background: #e0e0e0;
+    }
+    .btn-filter.active {
+        background: #000;
+        color: white;
+        border-color: #000;
+    }
+    .leaderboard-header {
+        display: grid;
+        grid-template-columns: 50px 1fr 120px 120px 150px;
+        padding: 12px;
+        background: #000;
+        color: white;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    .leaderboard-item {
+        display: grid;
+        grid-template-columns: 50px 1fr 120px 120px 150px;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        margin: 5px 0;
+        align-items: center;
+    }
+    @media (max-width: 700px) {
+        .leaderboard-header, .leaderboard-item {
+            grid-template-columns: 40px 1fr 100px 100px 100px;
+            font-size: 12px;
+        }
+    }
+    @media (max-width: 550px) {
+        .leaderboard-header, .leaderboard-item {
+            grid-template-columns: 30px 1fr 80px 80px 80px;
+            font-size: 10px;
+        }
+    }
+`;
+document.head.appendChild(style);
+
+loadResults();
+</script>
+
+</body>
+</html>

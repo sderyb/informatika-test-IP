@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивный тест</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- Профиль пользователя -->
+    <div class="profile-section" id="profileSection">
+        <div class="profile-circle" id="profileCircle" onclick="showUserResults()">
+            <span id="profileInitial">👤</span>
+        </div>
+        <div class="profile-name" id="profileName"></div>
+    </div>
+    
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="nav-buttons">
+        <button class="btn-nav" onclick="goToLevelSelection()" id="btnBackToLevel">🏠 Выбор теста</button>
+        <button class="btn-nav hint-btn" onclick="useHint()" id="hintBtn">💡 Подсказка (<span id="hintsCount">3</span>)</button>
+    </div>
+    
+    <div class="rgb-panel mini" id="rgbPanel">
+        <button class="rgb-toggle-small" onclick="toggleRGBPanel()">🎨 RGB</button>
+        <div class="rgb-controls-mini" id="rgbControlsMini" style="display:none;">
+            <input type="range" id="redSliderMini" min="0" max="255" value="0" class="rgb-slider-mini">
+            <input type="range" id="greenSliderMini" min="0" max="255" value="0" class="rgb-slider-mini">
+            <input type="range" id="blueSliderMini" min="0" max="255" value="0" class="rgb-slider-mini">
+            <button class="btn-mini" onclick="applyRGBMini()">✓</button>
+        </div>
+    </div>
+    
+    <h1 id="title"></h1>
+    <div id="quiz"></div>
+    <div id="result"></div>
+    
+    <!-- Модальное окно с результатами пользователя -->
+    <div id="userResultsModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeUserResults()">&times;</span>
+            <h2>📊 Мои результаты</h2>
+            <div id="userResultsList" class="user-results-list"></div>
+        </div>
+    </div>
+</div>
+
+<script src="quiz-client.js"></script>
+
+</body>
+</html>
